@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 import {
   chmodSync,
   mkdirSync,
@@ -11,6 +11,21 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+const fsFault = vi.hoisted(() => ({ failTrimOpen: false }));
+
+vi.mock("node:fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs")>();
+  return {
+    ...actual,
+    openSync: vi.fn<typeof actual.openSync>((...args) => {
+      if (fsFault.failTrimOpen && String(args[0]).includes(".trim-")) {
+        throw new Error("simulated trace trim write failure");
+      }
+      return actual.openSync(...args);
+    }),
+  };
+});
 
 import { createNdjsonTraceSink, traceFilePath } from "./trace-sink.js";
 import type { TraceEvent } from "./trace-event.js";
@@ -55,6 +70,7 @@ describe("createNdjsonTraceSink", () => {
   });
 
   afterEach(() => {
+    fsFault.failTrimOpen = false;
     rmSync(dir, { recursive: true, force: true });
   });
 
@@ -339,27 +355,23 @@ describe("createNdjsonTraceSink", () => {
     const sink = createNdjsonTraceSink({ dir, maxBytesPerSession: 600 });
     for (let i = 0; i < 8; i++) sink(paddedEvent("s-ro", i, 40));
     const before = readFileSync(traceFilePath(dir, "s-ro"), "utf8");
-    // A read-only directory fails the temp write; the sink must
-    // degrade to "stop writing", never lose the file and never throw.
-    chmodSync(dir, 0o500);
-    try {
-      expect(() => {
-        for (let i = 8; i < 40; i++) sink(paddedEvent("s-ro", i, 40));
-      }).not.toThrow();
-      const after = readFileSync(traceFilePath(dir, "s-ro"), "utf8");
-      // Nothing already recorded was lost or mangled — the failed
-      // rewrite never touched the original — and the sink then went
-      // quiet instead of retrying the trim on every later event.
-      expect(after.startsWith(before)).toBe(true);
-      expect(after.length).toBeLessThanOrEqual(600);
-      for (const line of after.trim().split("\n")) {
-        expect(() => JSON.parse(line)).not.toThrow();
-      }
-      sink(paddedEvent("s-ro", 40, 40));
-      expect(readFileSync(traceFilePath(dir, "s-ro"), "utf8")).toBe(after);
-    } finally {
-      chmodSync(dir, 0o700);
+    // Fail the temp-file open directly so this exercises the filesystem
+    // error path consistently even when the test process runs as root.
+    fsFault.failTrimOpen = true;
+    expect(() => {
+      for (let i = 8; i < 40; i++) sink(paddedEvent("s-ro", i, 40));
+    }).not.toThrow();
+    const after = readFileSync(traceFilePath(dir, "s-ro"), "utf8");
+    // Nothing already recorded was lost or mangled — the failed
+    // rewrite never touched the original — and the sink then went
+    // quiet instead of retrying the trim on every later event.
+    expect(after.startsWith(before)).toBe(true);
+    expect(after.length).toBeLessThanOrEqual(600);
+    for (const line of after.trim().split("\n")) {
+      expect(() => JSON.parse(line)).not.toThrow();
     }
+    sink(paddedEvent("s-ro", 40, 40));
+    expect(readFileSync(traceFilePath(dir, "s-ro"), "utf8")).toBe(after);
   });
 
   it("writes byte-identical output when the cap is never reached", () => {

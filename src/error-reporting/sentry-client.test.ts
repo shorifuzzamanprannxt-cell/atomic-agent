@@ -32,8 +32,10 @@ describe("SentryClient", () => {
     await client.flush();
 
     expect(fetchImpl).toHaveBeenCalledTimes(1);
-    const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock
+    const call = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0];
+    if (!call) throw new Error("expected fetch to be called");
+    const [url, init] = call;
     expect(url).toBe("https://o1.ingest.sentry.io/api/7/envelope/");
     expect(init.headers["X-Sentry-Auth"]).toContain("sentry_key=pub");
 

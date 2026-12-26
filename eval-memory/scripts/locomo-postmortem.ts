@@ -35,16 +35,20 @@ function resolveTracePath(input: string): string {
     const tracesDir = resolve(abs, "traces");
     try {
       const list = readdirSync(tracesDir).filter((f) => f.endsWith(".ndjson"));
-      if (list.length === 1) return resolve(tracesDir, list[0]);
+      const onlyTrace = list[0];
+      if (list.length === 1 && onlyTrace) return resolve(tracesDir, onlyTrace);
       if (list.length > 1) {
         // Pick the largest (longest run) — heuristic for the canonical session.
         const sorted = list
           .map((f) => ({ f, size: statSync(resolve(tracesDir, f)).size }))
           .sort((a, b) => b.size - a.size);
-        process.stderr.write(
-          `[postmortem] multiple traces under ${tracesDir}; picking largest: ${sorted[0].f} (${sorted[0].size} bytes)\n`,
-        );
-        return resolve(tracesDir, sorted[0].f);
+        const largest = sorted[0];
+        if (largest) {
+          process.stderr.write(
+            `[postmortem] multiple traces under ${tracesDir}; picking largest: ${largest.f} (${largest.size} bytes)\n`,
+          );
+          return resolve(tracesDir, largest.f);
+        }
       }
     } catch {
       /* fall through */
@@ -54,7 +58,8 @@ function resolveTracePath(input: string): string {
     try {
       const diag = readFileSync(resolve(abs, "run-diagnostics.txt"), "utf8");
       const m = diag.match(/^keptTracePath:\s+(.+)$/m);
-      if (m && m[1] !== "-") return resolve(m[1].trim());
+      const tracePath = m?.[1];
+      if (tracePath && tracePath !== "-") return resolve(tracePath.trim());
     } catch {
       /* fall through */
     }
@@ -71,7 +76,9 @@ async function main(argv: readonly string[]): Promise<number> {
     );
     return 2;
   }
-  const path = resolveTracePath(argv[0]);
+  const input = argv[0];
+  if (!input) return 2;
+  const path = resolveTracePath(input);
   process.stderr.write(`[postmortem] analyzing: ${path}\n`);
   const raw = readFileSync(path, "utf8");
   let skipped = 0;

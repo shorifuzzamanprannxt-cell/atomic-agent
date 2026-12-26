@@ -59,6 +59,10 @@ export function cloudProviderEntry({ kind = "openrouter", model, baseUrl, apiKey
  *    to the cloud (`localFirstEscalate: true`), under the optional
  *    per-turn and per-day USD ceilings.
  */
+/**
+ * @param {string} arm
+ * @param {{ serverUrl: string; thinking: string; maxSteps: number; cloud?: { kind?: string; model?: string; baseUrl?: string; apiKeyEnvVar?: string }; turnUsd?: string | number | null; dayUsd?: string | number | null }} options
+ */
 export function buildArmConfig(arm, { serverUrl, thinking, maxSteps, cloud, turnUsd, dayUsd }) {
   const localUrl = serverUrl.replace(/\/v1\/?$/, "");
   const local = { id: LOCAL_PROVIDER_ID, kind: "llama-server", url: localUrl };

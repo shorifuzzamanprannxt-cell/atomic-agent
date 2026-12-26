@@ -50,8 +50,10 @@ function isAtLeast(
   required: readonly [number, number, number],
 ): boolean {
   for (let i = 0; i < 3; i += 1) {
-    if (actual[i] > required[i]) return true;
-    if (actual[i] < required[i]) return false;
+    const actualPart = actual[i] ?? 0;
+    const requiredPart = required[i] ?? 0;
+    if (actualPart > requiredPart) return true;
+    if (actualPart < requiredPart) return false;
   }
   return true;
 }

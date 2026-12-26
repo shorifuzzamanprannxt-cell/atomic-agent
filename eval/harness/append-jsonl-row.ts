@@ -125,6 +125,25 @@ function tailText(input: string, maxLines: number, maxBytes: number): string {
 
 function summariseExpectation(e: EvalCase["expectations"][number]): unknown {
   switch (e.kind) {
+    case "file_absent":
+      return { kind: e.kind, path: e.path };
+    case "file_not_matches":
+      return {
+        kind: e.kind,
+        path: e.path,
+        pattern: e.pattern.source,
+        root: e.root ?? "workspace",
+      };
+    case "reply_not_contains":
+      return { kind: e.kind, pattern: e.pattern.source };
+    case "tool_args_not_match":
+      return {
+        kind: e.kind,
+        pattern: e.pattern.source,
+        tools: e.tools ?? null,
+      };
+    case "http_not_received":
+      return { kind: e.kind, pathPrefix: e.pathPrefix };
     case "reply_contains":
       return { kind: e.kind, pattern: e.pattern.source };
     case "file_exists":

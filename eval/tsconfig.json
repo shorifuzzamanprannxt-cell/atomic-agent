@@ -8,6 +8,6 @@
     "sourceMap": false,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", "../src/**/*.d.ts"],
   "exclude": ["node_modules", "reports", "fixtures/**/*.sh", "fixtures/**/*.js"]
 }

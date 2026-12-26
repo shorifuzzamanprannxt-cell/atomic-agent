@@ -40,7 +40,7 @@ async function writeFixture(name: string, data: Buffer | Uint8Array): Promise<vo
 async function generatePdf(): Promise<void> {
   const doc = new PDFDocument({ autoFirstPage: false });
   const chunks: Buffer[] = [];
-  doc.on("data", (c) => chunks.push(c as Buffer));
+  doc.on("data", (c: Buffer) => chunks.push(c));
   const done = new Promise<void>((res) => doc.on("end", () => res()));
   doc.addPage();
   doc.fontSize(20).text("Sample PDF");

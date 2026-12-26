@@ -140,7 +140,7 @@ describe("createDocx with lists, a table and a picture", () => {
     expect(out).toMatch(/^2\. Review/m);
     expect(out).toMatch(/^1\. Ship/m);
     expect(out).toMatch(/^- North/m);
-    expect(out).toContain("Pens & <ink>");
+    expect(out).toContain(String.raw`Pens \& \<ink\>`);
   });
 
   it("scales a big picture down to the page width, aspect kept", () => {
