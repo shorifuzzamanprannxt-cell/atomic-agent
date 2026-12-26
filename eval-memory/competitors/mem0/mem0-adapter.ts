@@ -44,9 +44,9 @@ class Mem0Adapter implements CompetitorAdapter {
   readonly label = LABEL;
 
   constructor(
-    private readonly apiKey: string,
-    private readonly baseUrl: string,
-    private readonly userIdPrefix: string,
+    _apiKey: string,
+    _baseUrl: string,
+    _userIdPrefix: string,
   ) {}
 
   async ensureSession(_sessionId: string): Promise<void> {
@@ -85,9 +85,6 @@ class Mem0Adapter implements CompetitorAdapter {
   async close(): Promise<void> {
     // No persistent connections to close; the adapter uses fetch().
   }
-
-  // Suppress unused-private-property warnings until the calls land.
-  readonly _suppressUnused = [this.apiKey, this.baseUrl, this.userIdPrefix];
 }
 
 export const mem0Factory: CompetitorAdapterFactory = {

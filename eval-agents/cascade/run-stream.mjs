@@ -4,6 +4,12 @@
 // unknown line is skipped, so a new event type never breaks an old run.
 
 /**
+ * @typedef {{ direction: string; from: string; to: string; reason: string; step: number | null; kind: string; signal: string | null }} ProviderSwitch
+ * @typedef {{ isError: boolean; status: string | null; steps: number | null; durationMs: number | null; lastError: string | null; costUsd: number; pricedCalls: number; unpricedCalls: number; localCalls: number }} RunResult
+ * @typedef {{ started: boolean; switches: ProviderSwitch[]; escalated: boolean; escalation: ProviderSwitch | null; reply: string | null; fatalError: string | null; result: RunResult | null }} FoldedRunStream
+ */
+
+/**
  * The plain words a local-first escalation carries, by weak-answer sign.
  * Mirrors `weakAnswerReason` in src/runtime/composition/local-first-weak-answer.ts;
  * cascade.test.ts fails when the two drift apart.
@@ -33,7 +39,9 @@ function num(v) {
 }
 
 /** Fold the stdout of one stream-json run. */
+/** @returns {FoldedRunStream} */
 export function foldRunStream(stdout) {
+  /** @type {FoldedRunStream} */
   const out = {
     started: false,
     switches: [],

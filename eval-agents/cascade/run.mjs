@@ -134,6 +134,10 @@ export function readRunSpend(stateDir) {
  * crosses the daily reset hour restarts that total, hence the larger of
  * the two.
  */
+/**
+ * @typedef {{ usd: number; pricedCalls: number; unpricedCalls: number }} RunSpend
+ * @param {{ arm: string; task: string; repeat: number; verdict: { pass: boolean; reason?: string }; res: { durationMs: number; exitCode: number | null; timedOut: boolean }; stream: import("./run-stream.mjs").FoldedRunStream; spend?: RunSpend | null }} input
+ */
 export function cascadeRow({ arm, task, repeat, verdict, res, stream, spend = null }) {
   const result = stream.result;
   const sessionUsd = result?.costUsd ?? 0;

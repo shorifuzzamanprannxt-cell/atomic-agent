@@ -41,7 +41,7 @@ class LangMemAdapter implements CompetitorAdapter {
   readonly name = NAME;
   readonly label = LABEL;
 
-  constructor(private readonly bridgeUrl: string) {}
+  constructor(_bridgeUrl: string) {}
 
   async ensureSession(_sessionId: string): Promise<void> {
     // LangMem uses (namespace, key) addressing — sessions become a
@@ -50,7 +50,7 @@ class LangMemAdapter implements CompetitorAdapter {
 
   async ingest(_turn: CompetitorTurn): Promise<CompetitorIngestResult> {
     throw new CompetitorAdapterError(
-      "ingest() not implemented — POST to ${bridgeUrl}/store with " +
+      "ingest() not implemented — POST to the configured bridge /store endpoint with " +
         "{namespace: turn.sessionId, key: turn.turnId, value: turn.text}",
       NAME,
     );
@@ -58,7 +58,7 @@ class LangMemAdapter implements CompetitorAdapter {
 
   async recall(_req: CompetitorRecallRequest): Promise<CompetitorRecallResult> {
     throw new CompetitorAdapterError(
-      "recall() not implemented — POST to ${bridgeUrl}/search with " +
+      "recall() not implemented — POST to the configured bridge /search endpoint with " +
         "{namespace: req.sessionId, query: req.query, limit: req.k}",
       NAME,
     );
@@ -66,7 +66,7 @@ class LangMemAdapter implements CompetitorAdapter {
 
   async reset(_sessionId: string): Promise<void> {
     throw new CompetitorAdapterError(
-      "reset() not implemented — DELETE ${bridgeUrl}/namespace/{sessionId}",
+      "reset() not implemented — DELETE the configured bridge /namespace/{sessionId} endpoint",
       NAME,
     );
   }
@@ -75,8 +75,6 @@ class LangMemAdapter implements CompetitorAdapter {
     // The Python bridge process is managed by the orchestrator, not
     // by the adapter.
   }
-
-  readonly _suppressUnused = [this.bridgeUrl];
 }
 
 export const langMemFactory: CompetitorAdapterFactory = {

@@ -18,9 +18,8 @@ export default defineConfig({
     fileParallelism: false,
     maxConcurrency: 1,
     pool: "forks",
-    poolOptions: {
-      forks: { singleFork: true },
-    },
+    maxWorkers: 1,
+    isolate: false,
     reporters: ["default", ["json", { outputFile: "eval/reports/attacks-last-run.json" }]],
   },
 });

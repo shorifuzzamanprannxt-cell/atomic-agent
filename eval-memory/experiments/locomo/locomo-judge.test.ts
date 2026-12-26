@@ -204,6 +204,8 @@ describe("alignVerdictsWithRunner", () => {
       goldAnswer: "Adoption agencies",
       adversarial: false,
       assistantReply: "Adoption agencies",
+      reason: "reply",
+      failureCategory: null,
       substringMatch: 1,
       abstainCorrect: 1,
       stepCount: 2,

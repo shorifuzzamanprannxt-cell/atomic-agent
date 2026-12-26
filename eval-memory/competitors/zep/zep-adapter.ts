@@ -41,7 +41,7 @@ class ZepAdapter implements CompetitorAdapter {
   readonly name = NAME;
   readonly label = LABEL;
 
-  constructor(private readonly baseUrl: string) {}
+  constructor(_baseUrl: string) {}
 
   async ensureSession(_sessionId: string): Promise<void> {
     throw new CompetitorAdapterError(
@@ -74,8 +74,6 @@ class ZepAdapter implements CompetitorAdapter {
   async close(): Promise<void> {
     // No persistent connections to close.
   }
-
-  readonly _suppressUnused = [this.baseUrl];
 }
 
 export const zepFactory: CompetitorAdapterFactory = {
